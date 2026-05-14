@@ -15,12 +15,19 @@ final class StaticRequirementsTest {
     @Test
     void pluginYamlDoesNotDeclareCommands() throws IOException {
         String pluginYaml = Files.readString(PROJECT_ROOT.resolve("src/main/resources/plugin.yml"));
+        String paperPluginYaml = Files.readString(PROJECT_ROOT.resolve("src/main/resources/paper-plugin.yml"));
 
         assertTrue(pluginYaml.contains("name: LeakDropGuard"));
-        assertTrue(pluginYaml.contains("main: pro.lightleak.leakdropguard.LeakDropGuardPlugin"));
+        assertTrue(pluginYaml.contains("main: pro.lightleak.leakdropguard.LDG"));
         assertTrue(pluginYaml.contains("api-version: \"1.17\""));
+        assertTrue(pluginYaml.contains("description: \"Быстрый настраиваемый запрет выброса предметов"));
         assertFalse(pluginYaml.contains("\ncommands:"));
         assertFalse(pluginYaml.startsWith("commands:"));
+        assertFalse(pluginYaml.contains("\npermissions:"));
+
+        assertTrue(paperPluginYaml.contains("name: LeakDropGuard"));
+        assertTrue(paperPluginYaml.contains("main: pro.lightleak.leakdropguard.LDG"));
+        assertTrue(paperPluginYaml.contains("api-version: \"1.17\""));
     }
 
     @Test

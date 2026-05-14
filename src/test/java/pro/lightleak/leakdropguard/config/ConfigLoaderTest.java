@@ -3,6 +3,7 @@ package pro.lightleak.leakdropguard.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.logging.Logger;
 import org.bukkit.Material;
@@ -41,7 +42,7 @@ final class ConfigLoaderTest {
                     mode: DENY
                 """));
 
-        assertEquals(1, exception.getErrors().size());
+        assertTrue(exception.getErrors().stream().anyMatch(error -> error.contains("not_a_material")));
     }
 
     @Test
@@ -83,7 +84,7 @@ final class ConfigLoaderTest {
     void preparesDefaultPermissionOnlyWhenRequired() throws Exception {
         PluginConfig allowConfig = load("""
                 settings:
-                  default-mode: ALLOW
+                  default-mode: DENY
                 """);
         assertNull(allowConfig.defaultPermission());
 
@@ -92,6 +93,42 @@ final class ConfigLoaderTest {
                   default-mode: REQUIRE_PERMISSION
                 """);
         assertEquals("leakdropguard.drop.default", permissionConfig.defaultPermission());
+    }
+
+    @Test
+    void rejectsMissingRulesWhenDefaultAllowsEverything() {
+        ConfigLoadException exception = assertThrows(ConfigLoadException.class, () -> load("""
+                settings:
+                  strict-startup-validation: true
+                  default-mode: ALLOW
+                """));
+
+        assertEquals(1, exception.getErrors().size());
+    }
+
+    @Test
+    void rejectsMalformedRulesSection() {
+        ConfigLoadException exception = assertThrows(ConfigLoadException.class, () -> load("""
+                settings:
+                  strict-startup-validation: true
+                  default-mode: DENY
+                rules:
+                  - diamond
+                """));
+
+        assertEquals(1, exception.getErrors().size());
+    }
+
+    @Test
+    void acceptsMissingRulesWhenDefaultRestrictsDrops() throws Exception {
+        PluginConfig config = load("""
+                settings:
+                  strict-startup-validation: true
+                  default-mode: DENY
+                """);
+
+        assertEquals(0, config.ruleCount());
+        assertEquals(DropMode.DENY, config.defaultMode());
     }
 
     private static PluginConfig load(String yaml) throws Exception {

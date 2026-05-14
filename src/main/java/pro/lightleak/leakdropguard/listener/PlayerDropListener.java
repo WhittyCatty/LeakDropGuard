@@ -12,29 +12,24 @@ import pro.lightleak.leakdropguard.drop.DropRuleRegistry;
 
 public final class PlayerDropListener implements Listener {
     private final DropRuleRegistry ruleRegistry;
-    private final boolean defaultAllow;
-    private final DropMode defaultMode;
-    private final String defaultPermission;
     private final String denyMessage;
 
     public PlayerDropListener(DropRuleRegistry ruleRegistry, String denyMessage) {
         this.ruleRegistry = ruleRegistry;
-        this.defaultAllow = ruleRegistry.isDefaultAllow();
-        this.defaultMode = ruleRegistry.defaultMode();
-        this.defaultPermission = ruleRegistry.defaultPermission();
         this.denyMessage = denyMessage;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerDrop(PlayerDropItemEvent event) {
-        Material type = event.getItemDrop().getItemStack().getType();
-        DropRule rule = ruleRegistry.ruleFor(type);
+        final Material type = event.getItemDrop().getItemStack().getType();
+        final DropRule rule = ruleRegistry.ruleFor(type);
+        final Player player = event.getPlayer();
         if (rule == null) {
-            if (defaultAllow) {
+            if (ruleRegistry.isDefaultAllow()) {
                 return;
             }
-            if (defaultMode == DropMode.REQUIRE_PERMISSION) {
-                Player player = event.getPlayer();
+            if (ruleRegistry.defaultMode() == DropMode.REQUIRE_PERMISSION) {
+                final String defaultPermission = ruleRegistry.defaultPermission();
                 if (defaultPermission != null && player.hasPermission(defaultPermission)) {
                     return;
                 }
@@ -47,14 +42,14 @@ public final class PlayerDropListener implements Listener {
             case ALLOW:
                 return;
             case DENY:
-                String bypassPermission = rule.bypassPermission();
-                if (bypassPermission != null && event.getPlayer().hasPermission(bypassPermission)) {
+                final String bypassPermission = rule.bypassPermission();
+                if (bypassPermission != null && player.hasPermission(bypassPermission)) {
                     return;
                 }
                 deny(event);
                 return;
             case REQUIRE_PERMISSION:
-                if (event.getPlayer().hasPermission(rule.permission())) {
+                if (player.hasPermission(rule.permission())) {
                     return;
                 }
                 deny(event);

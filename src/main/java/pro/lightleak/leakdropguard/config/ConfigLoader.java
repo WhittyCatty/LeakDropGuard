@@ -43,7 +43,7 @@ public final class ConfigLoader {
         }
 
         List<String> errors = new ArrayList<>();
-        Map<Material, DropRule> rules = readRules(config, strict, logger, errors);
+        Map<Material, DropRule> rules = readRules(config, defaultMode, strict, logger, errors);
         if (!errors.isEmpty()) {
             throw new ConfigLoadException(errors);
         }
@@ -61,13 +61,21 @@ public final class ConfigLoader {
 
     private static Map<Material, DropRule> readRules(
             FileConfiguration config,
+            DropMode defaultMode,
             boolean strict,
             Logger logger,
             List<String> errors
     ) throws ConfigLoadException {
         Map<Material, DropRule> rules = new LinkedHashMap<>();
+        Object rawRules = config.get("rules");
+        if (rawRules == null) {
+            validateOpenDefaultWithoutRules(defaultMode, strict, logger, errors);
+            return rules;
+        }
+
         ConfigurationSection section = config.getConfigurationSection("rules");
         if (section == null) {
+            addError(strict, logger, errors, "rules: ожидается раздел конфигурации");
             return rules;
         }
 
@@ -80,7 +88,7 @@ public final class ConfigLoader {
 
             ConfigurationSection ruleSection = section.getConfigurationSection(rawMaterialName);
             if (ruleSection == null) {
-                addError(strict, logger, errors, rulePath + ": expected a configuration section");
+                addError(strict, logger, errors, rulePath + ": ожидается раздел конфигурации");
                 continue;
             }
 
@@ -97,14 +105,28 @@ public final class ConfigLoader {
             }
 
             if (rules.containsKey(material)) {
-                addError(strict, logger, errors, rulePath + ": duplicate rule for material " + material.name());
+                addError(strict, logger, errors, rulePath + ": повторное правило для материала " + material.name());
                 continue;
             }
 
             rules.put(material, new DropRule(material, mode, permission, bypassPermission));
         }
 
+        if (rules.isEmpty()) {
+            validateOpenDefaultWithoutRules(defaultMode, strict, logger, errors);
+        }
         return rules;
+    }
+
+    private static void validateOpenDefaultWithoutRules(
+            DropMode defaultMode,
+            boolean strict,
+            Logger logger,
+            List<String> errors
+    ) {
+        if (defaultMode == DropMode.ALLOW) {
+            addError(strict, logger, errors, "rules: default-mode ALLOW без валидных правил оставляет выброс предметов без ограничений");
+        }
     }
 
     private static DropMode readMode(String rawMode, String path, boolean strict, Logger logger) throws ConfigLoadException {
@@ -117,11 +139,11 @@ public final class ConfigLoader {
             }
         }
 
-        String message = path + ": expected ALLOW, DENY, or REQUIRE_PERMISSION";
+        String message = path + ": ожидается ALLOW, DENY или REQUIRE_PERMISSION";
         if (strict) {
             throw new ConfigLoadException(List.of(message));
         }
-        logger.warning(message + "; falling back to ALLOW");
+        logger.warning(message + "; используется ALLOW");
         return DropMode.ALLOW;
     }
 
@@ -135,15 +157,15 @@ public final class ConfigLoader {
         String normalized = trimToNull(rawName);
         Material material = normalized == null ? null : Material.matchMaterial(normalized);
         if (material == null) {
-            addError(strict, logger, errors, path + ": unknown Bukkit Material '" + rawName + "'");
+            addError(strict, logger, errors, path + ": неизвестный Bukkit Material '" + rawName + "'");
             return null;
         }
         if (material.isAir()) {
-            addError(strict, logger, errors, path + ": air materials are not allowed");
+            addError(strict, logger, errors, path + ": air-материалы нельзя использовать");
             return null;
         }
         if (!material.isItem()) {
-            addError(strict, logger, errors, path + ": material is not an item");
+            addError(strict, logger, errors, path + ": материал не является предметом");
             return null;
         }
         return material;
@@ -154,7 +176,7 @@ public final class ConfigLoader {
             errors.add(message);
             return;
         }
-        logger.warning(message + "; skipping rule");
+        logger.warning(message + "; правило пропущено");
     }
 
     private static String trimToNull(String value) {

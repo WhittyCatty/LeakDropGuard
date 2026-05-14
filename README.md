@@ -1,37 +1,32 @@
 # LeakDropGuard
 
-Fast configurable material-based item drop guard for Paper servers.
+Быстрый настраиваемый запрет выброса предметов по материалам для Paper-серверов.
 
-LeakDropGuard is built for LightLeak and targets the stable Bukkit/Paper API
-surface available from Paper 1.17.1 through 1.21. It does not use commands,
-runtime reloads, NMS, CraftBukkit internals, version reflection, databases, or
-scheduled tasks.
+LeakDropGuard создан для LightLeak и использует стабильную часть Bukkit/Paper API,
+доступную на Paper 1.17.1-1.21. Плагин не использует команды, перезагрузку во
+время работы, NMS, внутренности CraftBukkit, reflection для версий, базы данных
+или планировщик задач.
 
-## Runtime behavior
+## Поведение
 
-The plugin loads `config.yml` once during `onEnable()`, caches material rules,
-and then checks `PlayerDropItemEvent` by the dropped `ItemStack` material.
+Плагин один раз загружает `config.yml` во время `onEnable()`, кеширует правила
+для материалов и затем проверяет `PlayerDropItemEvent` по материалу выброшенного
+`ItemStack`.
 
-## Configuration
+## Конфигурация
 
-Rules are keyed by Bukkit `Material` names and are resolved case-insensitively
-on startup. Invalid names, air materials, and non-item materials are rejected in
-strict mode or skipped with a warning when strict validation is disabled.
+Правила задаются именами Bukkit `Material` и читаются без учёта регистра при
+запуске. Неизвестные имена, air-материалы и материалы, которые не являются
+предметами, отклоняются в строгом режиме или пропускаются с предупреждением,
+если строгая проверка отключена.
 
-Supported rule modes:
+Поддерживаемые режимы правил:
 
-- `ALLOW`: always allow the drop.
-- `DENY`: deny the drop unless `bypass-permission` is set and the player has it.
-- `REQUIRE_PERMISSION`: allow only when the player has `permission`; when
-  omitted, the plugin uses `leakdropguard.drop.<material_lowercase>`.
+- `ALLOW`: всегда разрешать выброс.
+- `DENY`: запрещать выброс, если не задан `bypass-permission` или у игрока нет
+  этого права.
+- `REQUIRE_PERMISSION`: разрешать выброс только при наличии `permission`; если
+  право не указано, плагин использует `leakdropguard.drop.<material_lowercase>`.
 
-`messages.deny-message-enabled` is disabled by default. When enabled, the
-message is colorized once during startup.
-
-## Build
-
-```powershell
-.\gradlew.bat clean build
-```
-
-The jar is written to `build/libs/LeakDropGuard-1.0.0.jar`.
+`messages.deny-message-enabled` по умолчанию отключён. Если он включён, сообщение
+окрашивается один раз при запуске.

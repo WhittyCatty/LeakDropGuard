@@ -1,22 +1,22 @@
-# LeakDropGuard configuration.
-# Loaded once on plugin startup. Runtime reload is intentionally unsupported.
+# Конфигурация LeakDropGuard.
+# Загружается один раз при запуске плагина. Перезагрузка во время работы намеренно не поддерживается.
 
 settings:
-  # If true, invalid material names or non-item materials disable the plugin at startup.
+  # Если включено, неверные материалы или не-предметы отключают плагин при запуске.
   strict-startup-validation: true
 
-  # Default behavior for materials not listed in rules.
-  # Allowed values: ALLOW, DENY, REQUIRE_PERMISSION
+  # Поведение для материалов, которых нет в rules.
+  # Допустимые значения: ALLOW, DENY, REQUIRE_PERMISSION
   default-mode: ALLOW
 
-  # Used only if default-mode is REQUIRE_PERMISSION.
+  # Используется только при default-mode: REQUIRE_PERMISSION.
   default-permission: "leakdropguard.drop.default"
 
-  # If true, plugin prints loaded valid rules count on startup.
+  # Если включено, плагин пишет в лог количество загруженных правил.
   log-loaded-rules: true
 
 messages:
-  # Disabled by default for low-latency servers.
+  # По умолчанию отключено для серверов, где важна минимальная задержка.
   deny-message-enabled: false
   deny-message: "&cВы не можете выбросить этот тип предмета."
 

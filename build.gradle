@@ -3,8 +3,8 @@ plugins {
 }
 
 group = 'pro.lightleak'
-version = '1.0.0'
-description = 'Fast configurable material-based item drop guard for Paper servers.'
+version = '1.1'
+description = 'Быстрый настраиваемый запрет выброса предметов по материалам для Paper-серверов.'
 
 def pluginVersion = version.toString()
 
@@ -30,7 +30,7 @@ tasks.processResources {
     filteringCharset = 'UTF-8'
     inputs.property('version', pluginVersion)
 
-    filesMatching('plugin.yml') {
+    filesMatching(['plugin.yml', 'paper-plugin.yml']) {
         expand(version: pluginVersion)
     }
 }

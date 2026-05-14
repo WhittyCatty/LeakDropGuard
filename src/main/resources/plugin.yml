@@ -1,10 +1,6 @@
 name: LeakDropGuard
-main: pro.lightleak.leakdropguard.LeakDropGuardPlugin
+main: pro.lightleak.leakdropguard.LDG
 version: ${version}
 api-version: "1.17"
 author: WhittyCatty
-description: "Fast configurable material-based item drop guard for Paper servers."
-permissions:
-  leakdropguard.drop.default:
-    description: Allows dropping materials when the default mode requires permission.
-    default: false
+description: "Быстрый настраиваемый запрет выброса предметов по материалам для Paper-серверов."

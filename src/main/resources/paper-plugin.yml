@@ -1,0 +1,6 @@
+name: LeakDropGuard
+main: pro.lightleak.leakdropguard.LDG
+version: ${version}
+api-version: "1.17"
+author: WhittyCatty
+description: "Быстрый настраиваемый запрет выброса предметов по материалам для Paper-серверов."
