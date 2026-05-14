@@ -12,10 +12,16 @@ import pro.lightleak.leakdropguard.drop.DropRuleRegistry;
 
 public final class PlayerDropListener implements Listener {
     private final DropRuleRegistry ruleRegistry;
+    private final boolean defaultAllow;
+    private final DropMode defaultMode;
+    private final String defaultPermission;
     private final String denyMessage;
 
     public PlayerDropListener(DropRuleRegistry ruleRegistry, String denyMessage) {
         this.ruleRegistry = ruleRegistry;
+        this.defaultAllow = ruleRegistry.isDefaultAllow();
+        this.defaultMode = ruleRegistry.defaultMode();
+        this.defaultPermission = ruleRegistry.defaultPermission();
         this.denyMessage = denyMessage;
     }
 
@@ -24,7 +30,16 @@ public final class PlayerDropListener implements Listener {
         Material type = event.getItemDrop().getItemStack().getType();
         DropRule rule = ruleRegistry.ruleFor(type);
         if (rule == null) {
-            handleDefaultRule(event);
+            if (defaultAllow) {
+                return;
+            }
+            if (defaultMode == DropMode.REQUIRE_PERMISSION) {
+                Player player = event.getPlayer();
+                if (defaultPermission != null && player.hasPermission(defaultPermission)) {
+                    return;
+                }
+            }
+            deny(event);
             return;
         }
 
@@ -47,21 +62,6 @@ public final class PlayerDropListener implements Listener {
             default:
                 deny(event);
         }
-    }
-
-    private void handleDefaultRule(PlayerDropItemEvent event) {
-        if (ruleRegistry.isDefaultAllow()) {
-            return;
-        }
-        DropMode defaultMode = ruleRegistry.defaultMode();
-        if (defaultMode == DropMode.REQUIRE_PERMISSION) {
-            Player player = event.getPlayer();
-            String permission = ruleRegistry.defaultPermission();
-            if (permission != null && player.hasPermission(permission)) {
-                return;
-            }
-        }
-        deny(event);
     }
 
     private void deny(PlayerDropItemEvent event) {

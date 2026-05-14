@@ -6,6 +6,8 @@ group = 'pro.lightleak'
 version = '1.0.0'
 description = 'Fast configurable material-based item drop guard for Paper servers.'
 
+def pluginVersion = version.toString()
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -26,10 +28,10 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.processResources {
     filteringCharset = 'UTF-8'
-    inputs.property('version', project.version)
+    inputs.property('version', pluginVersion)
 
     filesMatching('plugin.yml') {
-        expand(version: project.version)
+        expand(version: pluginVersion)
     }
 }
 
