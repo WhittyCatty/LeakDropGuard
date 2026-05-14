@@ -1,0 +1,34 @@
+# LeakDropGuard configuration.
+# Loaded once on plugin startup. Runtime reload is intentionally unsupported.
+
+settings:
+  # If true, invalid material names or non-item materials disable the plugin at startup.
+  strict-startup-validation: true
+
+  # Default behavior for materials not listed in rules.
+  # Allowed values: ALLOW, DENY, REQUIRE_PERMISSION
+  default-mode: ALLOW
+
+  # Used only if default-mode is REQUIRE_PERMISSION.
+  default-permission: "leakdropguard.drop.default"
+
+  # If true, plugin prints loaded valid rules count on startup.
+  log-loaded-rules: true
+
+messages:
+  # Disabled by default for low-latency servers.
+  deny-message-enabled: false
+  deny-message: "&cВы не можете выбросить этот тип предмета."
+
+rules:
+  diamond:
+    mode: REQUIRE_PERMISSION
+    permission: "leakdropguard.drop.diamond"
+
+  netherite_sword:
+    mode: DENY
+    bypass-permission: "leakdropguard.bypass.netherite_sword"
+
+  shulker_box:
+    mode: REQUIRE_PERMISSION
+    permission: "leakdropguard.drop.shulker_box"

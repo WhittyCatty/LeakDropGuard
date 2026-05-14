@@ -1,0 +1,35 @@
+plugins {
+    id 'java'
+}
+
+group = 'pro.lightleak'
+version = '1.0.0'
+description = 'Fast configurable material-based item drop guard for Paper servers.'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.17.1-R0.1-SNAPSHOT'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.processResources {
+    filteringCharset = 'UTF-8'
+    inputs.property('version', project.version)
+
+    filesMatching('plugin.yml') {
+        expand(version: project.version)
+    }
+}
+
+tasks.jar {
+    archiveBaseName = 'LeakDropGuard'
+}
